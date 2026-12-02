@@ -1,0 +1,15 @@
+esphome:
+  name: componenttestbl60x
+  friendly_name: $component_name
+
+bl60x:
+  board: generic-bl602
+
+logger:
+  level: VERY_VERBOSE
+
+packages:
+  component_under_test: !include
+    file: $component_test_file
+    vars:
+      component_test_file: $component_test_file
