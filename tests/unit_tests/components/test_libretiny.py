@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from esphome.__main__ import generate_cpp_contents
 from esphome.components import bk72xx, bl60x, ln882x, rtl87xx
 from esphome.components.libretiny import (
     BASE_SCHEMA,
@@ -17,9 +18,32 @@ from esphome.components.libretiny.const import (
     KEY_LIBRETINY,
 )
 from esphome.components.ln882x import COMPONENT_DATA
+from esphome.config import validate_config
 import esphome.config_validation as cv
 from esphome.const import CONF_BOARD, CONF_FAMILY
 from esphome.core import CORE, KEY_CORE
+
+
+@pytest.mark.parametrize(
+    "flag",
+    [
+        "-Wl,--wrap=atexit",
+        "-Wl,--undefined=__wrap_atexit",
+        "-Wl,--wrap=rand",
+        "-Wl,--undefined=__wrap_rand",
+        "-D_GLIBCXX_ATOMIC_BUILTINS=1",
+    ],
+)
+def test_bl60x_uses_supported_cpp_runtime(setup_core: Path, flag: str) -> None:
+    """BL602 uses SDK atomics and skips unsupported newlib exit registrations."""
+    config = validate_config(
+        {"esphome": {"name": "bl602-test"}, "bl60x": {"board": "generic-bl602"}},
+        None,
+    )
+    assert not config.errors
+    CORE.config = config
+    generate_cpp_contents(config)
+    assert flag in CORE.build_flags
 
 
 @pytest.fixture
