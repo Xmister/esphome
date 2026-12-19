@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from esphome.__main__ import generate_cpp_contents
 from esphome.components import bk72xx, bl60x, ln882x, rtl87xx
 from esphome.components.libretiny import (
     BASE_SCHEMA,
@@ -17,9 +18,23 @@ from esphome.components.libretiny.const import (
     KEY_LIBRETINY,
 )
 from esphome.components.ln882x import COMPONENT_DATA
+from esphome.config import validate_config
 import esphome.config_validation as cv
 from esphome.const import CONF_BOARD, CONF_FAMILY
 from esphome.core import CORE, KEY_CORE
+
+
+def test_bl60x_wraps_c_static_destructor_registration(setup_core: Path) -> None:
+    """BL602's newlib has no global reent object for C exit registrations."""
+    config = validate_config(
+        {"esphome": {"name": "bl602-test"}, "bl60x": {"board": "generic-bl602"}},
+        None,
+    )
+    assert not config.errors
+    CORE.config = config
+    generate_cpp_contents(config)
+    assert "-Wl,--wrap=atexit" in CORE.build_flags
+    assert "-Wl,--undefined=__wrap_atexit" in CORE.build_flags
 
 
 @pytest.fixture

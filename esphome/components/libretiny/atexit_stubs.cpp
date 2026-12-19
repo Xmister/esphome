@@ -15,6 +15,10 @@ namespace esphome::libretiny {}
 
 // NOLINTBEGIN(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp,readability-identifier-naming)
 extern "C" int __wrap___cxa_atexit(void (*)(void *), void *, void *) { return 0; }
+#ifdef USE_LIBRETINY_VARIANT_BL60X
+// BL602's prebuilt libstdc++ also registers static destructors through atexit().
+extern "C" int __wrap_atexit(void (*)(void)) { return 0; }
+#endif
 // NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp,readability-identifier-naming)
 
 #endif  // USE_LIBRETINY
