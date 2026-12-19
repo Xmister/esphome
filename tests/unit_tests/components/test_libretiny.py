@@ -24,8 +24,16 @@ from esphome.const import CONF_BOARD, CONF_FAMILY
 from esphome.core import CORE, KEY_CORE
 
 
-def test_bl60x_wraps_c_static_destructor_registration(setup_core: Path) -> None:
-    """BL602's newlib has no global reent object for C exit registrations."""
+@pytest.mark.parametrize(
+    "flag",
+    [
+        "-Wl,--wrap=atexit",
+        "-Wl,--undefined=__wrap_atexit",
+        "-D_GLIBCXX_ATOMIC_BUILTINS=1",
+    ],
+)
+def test_bl60x_uses_supported_cpp_runtime(setup_core: Path, flag: str) -> None:
+    """BL602 uses SDK atomics and skips unsupported newlib exit registrations."""
     config = validate_config(
         {"esphome": {"name": "bl602-test"}, "bl60x": {"board": "generic-bl602"}},
         None,
@@ -33,8 +41,7 @@ def test_bl60x_wraps_c_static_destructor_registration(setup_core: Path) -> None:
     assert not config.errors
     CORE.config = config
     generate_cpp_contents(config)
-    assert "-Wl,--wrap=atexit" in CORE.build_flags
-    assert "-Wl,--undefined=__wrap_atexit" in CORE.build_flags
+    assert flag in CORE.build_flags
 
 
 @pytest.fixture
