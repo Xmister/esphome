@@ -515,6 +515,8 @@ async def component_to_code(config):
         # BL602's SDK leaves newlib's global reent object unset.
         cg.add_build_flag("-Wl,--wrap=atexit")
         cg.add_build_flag("-Wl,--undefined=__wrap_atexit")
+        cg.add_build_flag("-Wl,--wrap=rand")
+        cg.add_build_flag("-Wl,--undefined=__wrap_rand")
         # The SDK emulates these builtins; libstdc++'s pthread fallback is unavailable.
         cg.add_build_flag("-D_GLIBCXX_ATOMIC_BUILTINS=1")
     cg.add_define("ESPHOME_BOARD", config[CONF_BOARD])

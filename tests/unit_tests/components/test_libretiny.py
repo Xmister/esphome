@@ -29,6 +29,8 @@ from esphome.core import CORE, KEY_CORE
     [
         "-Wl,--wrap=atexit",
         "-Wl,--undefined=__wrap_atexit",
+        "-Wl,--wrap=rand",
+        "-Wl,--undefined=__wrap_rand",
         "-D_GLIBCXX_ATOMIC_BUILTINS=1",
     ],
 )
