@@ -1,0 +1,7 @@
+wifi:
+  ssid: MySSID
+  password: password1
+
+web_server:
+  version: 3
+  local: true

@@ -4,6 +4,7 @@ import logging
 
 import pytest
 
+from esphome.components import bl60x, web_server
 from esphome.components.web_server import (
     _final_validate_ap_mode,
     serve_captive,
@@ -11,6 +12,8 @@ from esphome.components.web_server import (
 )
 from esphome.const import (
     CONF_AP,
+    CONF_AUTH,
+    CONF_BOARD,
     CONF_LOCAL,
     CONF_NETWORKS,
     CONF_PORT,
@@ -18,11 +21,22 @@ from esphome.const import (
     CONF_VERSION,
     CONF_WIFI,
 )
+from esphome.core import CORE, KEY_CORE
 import esphome.final_validate as fv
 
 AP_ONLY = {CONF_AP: {}}
 AP_FALLBACK = {CONF_AP: {}, CONF_NETWORKS: [{CONF_SSID: "x"}]}
 STA_ONLY = {CONF_NETWORKS: [{CONF_SSID: "x"}]}
+
+
+def test_bl60x_accepts_local_v3_without_auth() -> None:
+    """BL602 can serve the embedded v3 interface without authentication."""
+    CORE.data[KEY_CORE] = {}
+    bl60x.CONFIG_SCHEMA({CONF_BOARD: "generic-bl602"})
+    config = web_server.CONFIG_SCHEMA({CONF_VERSION: 3, CONF_LOCAL: True})
+    assert config[CONF_VERSION] == 3
+    assert config[CONF_LOCAL] is True
+    assert CONF_AUTH not in config
 
 
 @pytest.mark.parametrize(
